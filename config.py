@@ -16,6 +16,9 @@ CSV_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "dataset.csv
 # ── MCP Server ──────────────────────────────────────────────
 MCP_SERVER_CMD = ["npx", "-y", "mcp-server-sqlite-npx", DB_PATH]
 
+# ── CORS ─────────────────────────────────────────────────
+CORS_ORIGINS = os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(",")
+
 # ── System Prompt ───────────────────────────────────────────
 SYSTEM_PROMPT = """\
 You are SpotifyQL, a helpful data analyst that answers questions about a \

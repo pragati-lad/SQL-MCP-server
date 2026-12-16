@@ -3,6 +3,8 @@ SpotifyQL — Chart Generator
 Creates Spotify-themed matplotlib bar charts from MCP query results.
 """
 
+import base64
+import io
 import json
 import os
 import tempfile
@@ -46,8 +48,8 @@ def _parse_data(data_str: str) -> tuple[list[str], list[float]]:
     return labels, values
 
 
-def generate_bar_chart(data_str: str, title: str = "SpotifyQL Chart") -> str:
-    """Create a Spotify-themed horizontal bar chart and return the path to the saved PNG."""
+def _render_chart(data_str: str, title: str = "SpotifyQL Chart") -> plt.Figure:
+    """Create a Spotify-themed horizontal bar chart and return the Figure."""
     labels, values = _parse_data(data_str)
 
     fig, ax = plt.subplots(figsize=(10, max(4, len(labels) * 0.5)))
@@ -76,10 +78,27 @@ def generate_bar_chart(data_str: str, title: str = "SpotifyQL Chart") -> str:
                 va="center", color=TEXT_COLOR, fontsize=9)
 
     plt.tight_layout()
+    return fig
 
-    # Save to temp file
+
+def generate_bar_chart(data_str: str, title: str = "SpotifyQL Chart") -> str:
+    """Create a Spotify-themed horizontal bar chart and return the path to the saved PNG."""
+    fig = _render_chart(data_str, title)
+
     tmp = tempfile.NamedTemporaryFile(suffix=".png", delete=False, prefix="spotifyql_")
     fig.savefig(tmp.name, dpi=150, facecolor=BG_COLOR)
     plt.close(fig)
 
     return tmp.name
+
+
+def generate_bar_chart_base64(data_str: str, title: str = "SpotifyQL Chart") -> str:
+    """Create a Spotify-themed horizontal bar chart and return a base64-encoded PNG string."""
+    fig = _render_chart(data_str, title)
+
+    buf = io.BytesIO()
+    fig.savefig(buf, format="png", dpi=150, facecolor=BG_COLOR)
+    plt.close(fig)
+    buf.seek(0)
+
+    return base64.b64encode(buf.read()).decode("utf-8")
